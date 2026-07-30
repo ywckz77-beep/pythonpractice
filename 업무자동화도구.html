@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>업무 자동화 도구 · 기후에너지환경부 실무 지원</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1a2733; --muted:#5b6b7a;
+    --line:#e2e8ee; --brand:#0b6b53; --brand2:#12876a; --accent:#1565c0;
+    --warn:#c0392b; --soft:#eef4f1; --radius:14px; --shadow:0 2px 14px rgba(20,40,60,.07);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0f171e; --panel:#17222c; --ink:#e8eef3; --muted:#9fb0bd;
+      --line:#26343f; --brand:#2fbf98; --brand2:#39d4a9; --accent:#5aa9ff;
+      --warn:#ff7b6b; --soft:#16241e; --shadow:0 2px 16px rgba(0,0,0,.35);}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+  header{padding:22px 0 10px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+  .badge{display:inline-block;background:var(--soft);color:var(--brand);font-size:12px;
+    padding:3px 10px;border-radius:999px;font-weight:600;margin-bottom:10px;border:1px solid var(--line)}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:.15s;font-weight:600}
+  nav button:hover{border-color:var(--brand)}
+  nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card p.desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:var(--muted)}
+  textarea,input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit;resize:vertical}
+  textarea{min-height:120px}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:130px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn{background:var(--brand);color:#fff;border:none;padding:10px 18px;border-radius:10px;
+    font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{background:var(--brand2)}
+  .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .btn.ghost:hover{background:var(--soft)}
+  .out{margin-top:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px;
+    padding:14px;font-size:14px;white-space:pre-wrap;word-break:break-word;min-height:20px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:14px}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:22px;color:var(--brand);letter-spacing:-.5px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink);margin:0}
+  .chk input{width:auto}
+  .checks{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 4px}
+  .big{font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-1px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-height:1.8}
+  .hidden{display:none}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;
+    opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">기후에너지환경부 실무 지원</span>
+    <h1>🌱 업무 자동화 도구</h1>
+    <p class="sub">설치 없이 브라우저에서 바로 쓰는 6가지 실무 도구 · 입력한 자료는 어디로도 전송되지 않고 내 컴퓨터에서만 처리됩니다.</p>
+  </header>
+
+  <nav id="nav"></nav>
+
+  <!-- 1. 텍스트 정리 -->
+  <section class="card" data-tab="text">
+    <h2>📝 공문 텍스트 정리</h2>
+    <p class="desc">복사한 글에서 불필요한 공백·빈 줄·특수문자를 한 번에 정리합니다. 다른 문서에서 붙여넣은 지저분한 텍스트를 깔끔하게 만들 때 유용합니다.</p>
+    <label>정리할 텍스트</label>
+    <textarea id="t-in" placeholder="여기에 텍스트를 붙여넣으세요…"></textarea>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="t-space" checked> 중복 공백 → 한 칸</label>
+      <label class="chk"><input type="checkbox" id="t-trim" checked> 각 줄 앞뒤 공백 제거</label>
+      <label class="chk"><input type="checkbox" id="t-blank" checked> 연속 빈 줄 → 한 줄</label>
+      <label class="chk"><input type="checkbox" id="t-break"> 모든 줄바꿈 제거(한 줄로)</label>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="cleanText()">정리하기</button>
+      <button class="btn ghost" onclick="copyOut('t-out')">결과 복사</button>
+    </div>
+    <div class="out" id="t-out"></div>
+  </section>
+
+  <!-- 2. 글자 수 -->
+  <section class="card hidden" data-tab="count">
+    <h2>🔢 글자 수 세기</h2>
+    <p class="desc">보고서·공문 분량 확인용. 입력하면 실시간으로 글자 수와 바이트(첨부·시스템 입력 제한 확인용)를 세어줍니다.</p>
+    <label>텍스트</label>
+    <textarea id="c-in" placeholder="글자 수를 셀 텍스트를 입력하세요…" oninput="countText()"></textarea>
+    <div class="stats">
+      <div class="stat"><b id="c-char">0</b><span>공백 포함</span></div>
+      <div class="stat"><b id="c-nospace">0</b><span>공백 제외</span></div>
+      <div class="stat"><b id="c-word">0</b><span>단어</span></div>
+      <div class="stat"><b id="c-line">0</b><span>줄</span></div>
+      <div class="stat"><b id="c-byte">0</b><span>바이트</span></div>
+    </div>
+  </section>
+
+  <!-- 3. 날짜/기한 -->
+  <section class="card hidden" data-tab="date">
+    <h2>📅 날짜·기한 계산기</h2>
+    <p class="desc">민원 처리기한, D-day, 두 날짜 사이 기간을 계산합니다. (근무일은 주말을 제외하고 셉니다)</p>
+
+    <label>① 기준일에서 N일 뒤/앞 날짜</label>
+    <div class="row">
+      <input type="date" id="d-base">
+      <input type="number" id="d-offset" placeholder="일 수 (예: 14 또는 -7)">
+      <select id="d-mode"><option value="cal">달력일</option><option value="biz">근무일(주말 제외)</option></select>
+    </div>
+    <div class="btns"><button class="btn" onclick="calcOffset()">계산</button></div>
+    <div class="out" id="d-out1"></div>
+
+    <label>② 두 날짜 사이 기간</label>
+    <div class="row">
+      <input type="date" id="d-from">
+      <input type="date" id="d-to">
+    </div>
+    <div class="btns"><button class="btn" onclick="calcBetween()">계산</button></div>
+    <div class="out" id="d-out2"></div>
+  </section>
+
+  <!-- 4. 개인정보 마스킹 -->
+  <section class="card hidden" data-tab="mask">
+    <h2>🔒 개인정보 마스킹</h2>
+    <p class="desc">공개·배포 문서에서 주민등록번호·전화번호·이메일·카드번호를 자동으로 찾아 가립니다. 대외 공개 전 필수 점검용.</p>
+    <label>원본 텍스트</label>
+    <textarea id="m-in" placeholder="개인정보가 포함된 텍스트를 붙여넣으세요…"></textarea>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="m-rrn" checked> 주민번호</label>
+      <label class="chk"><input type="checkbox" id="m-phone" checked> 전화번호</label>
+      <label class="chk"><input type="checkbox" id="m-email" checked> 이메일</label>
+      <label class="chk"><input type="checkbox" id="m-card" checked> 카드번호</label>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="maskText()">마스킹</button>
+      <button class="btn ghost" onclick="copyOut('m-out')">결과 복사</button>
+    </div>
+    <div class="out" id="m-out"></div>
+  </section>
+
+  <!-- 5. 목록 정리 -->
+  <section class="card hidden" data-tab="list">
+    <h2>📋 목록 정리 (중복 제거·정렬)</h2>
+    <p class="desc">명단·이메일 목록·항목 리스트를 한 줄에 하나씩 넣으면 중복을 없애고 정렬합니다.</p>
+    <label>목록 (한 줄에 하나씩)</label>
+    <textarea id="l-in" placeholder="홍길동&#10;김철수&#10;홍길동"></textarea>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="l-dedup" checked> 중복 제거</label>
+      <label class="chk"><input type="checkbox" id="l-empty" checked> 빈 줄 제거</label>
+      <label class="chk"><input type="radio" name="lsort" id="l-none" checked> 원래 순서</label>
+      <label class="chk"><input type="radio" name="lsort" id="l-asc"> 오름차순</label>
+      <label class="chk"><input type="radio" name="lsort" id="l-desc"> 내림차순</label>
+      <label class="chk"><input type="checkbox" id="l-num"> 번호 매기기</label>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="cleanList()">정리하기</button>
+      <button class="btn ghost" onclick="copyOut('l-out')">결과 복사</button>
+    </div>
+    <div class="out" id="l-out"></div>
+  </section>
+
+  <!-- 6. 에너지/탄소 -->
+  <section class="card hidden" data-tab="energy">
+    <h2>⚡ 에너지·탄소 단위 변환</h2>
+    <p class="desc">부처 실무에 자주 쓰이는 에너지 단위 변환과 전력사용량 기준 온실가스 배출량(간이 추정)을 계산합니다.</p>
+
+    <label>① 에너지 단위 변환</label>
+    <div class="row">
+      <input type="number" id="e-val" placeholder="값 입력">
+      <select id="e-from"><option value="kWh">kWh</option><option value="MJ">MJ</option><option value="TOE">TOE(석유환산톤)</option><option value="Gcal">Gcal</option></select>
+    </div>
+    <div class="btns"><button class="btn" onclick="convEnergy()">변환</button></div>
+    <div class="out" id="e-out1"></div>
+
+    <label>② 전력사용량 → CO₂ 배출량 (간이)</label>
+    <div class="row">
+      <input type="number" id="e-kwh" placeholder="전력사용량 (kWh)">
+    </div>
+    <div class="btns"><button class="btn" onclick="calcCO2()">배출량 계산</button></div>
+    <div class="out" id="e-out2"></div>
+    <p class="hint">※ 국가 전력배출계수 약 0.4594 tCO₂/MWh 기준 간이 추정치입니다. 공식 보고에는 최신 승인 배출계수를 사용하세요.</p>
+  </section>
+
+  <footer>
+    🌱 업무 자동화 도구 · 인터넷 연결 없이도 동작 · 모든 계산은 이 브라우저 안에서만 이루어집니다<br>
+    참고 도구입니다. 공식 문서·보고에는 반드시 원본 자료와 규정을 확인하세요.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 탭 ---------- */
+const tabs=[
+  {id:'text',name:'📝 텍스트 정리'},
+  {id:'count',name:'🔢 글자 수'},
+  {id:'date',name:'📅 날짜·기한'},
+  {id:'mask',name:'🔒 개인정보 마스킹'},
+  {id:'list',name:'📋 목록 정리'},
+  {id:'energy',name:'⚡ 에너지·탄소'},
+];
+const nav=document.getElementById('nav');
+tabs.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.textContent=t.name; b.className=i===0?'on':'';
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',c.dataset.tab!==t.id));
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  nav.appendChild(b);
+});
+
+/* ---------- 공통 ---------- */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
+function copyOut(id){
+  const txt=document.getElementById(id).textContent;
+  if(!txt){toast('복사할 결과가 없습니다');return;}
+  navigator.clipboard.writeText(txt).then(()=>toast('복사되었습니다 ✓')).catch(()=>toast('복사 실패'));
+}
+
+/* ---------- 1. 텍스트 정리 ---------- */
+function cleanText(){
+  let s=document.getElementById('t-in').value;
+  if(!s){document.getElementById('t-out').textContent='';toast('텍스트를 입력하세요');return;}
+  let lines=s.split('\n');
+  if(document.getElementById('t-trim').checked) lines=lines.map(l=>l.trim());
+  if(document.getElementById('t-space').checked) lines=lines.map(l=>l.replace(/[ \t]+/g,' '));
+  s=lines.join('\n');
+  if(document.getElementById('t-blank').checked) s=s.replace(/\n{3,}/g,'\n\n');
+  if(document.getElementById('t-break').checked) s=s.replace(/\n+/g,' ').replace(/\s+/g,' ').trim();
+  document.getElementById('t-out').textContent=s;
+  toast('정리 완료 ✓');
+}
+
+/* ---------- 2. 글자 수 ---------- */
+function countText(){
+  const s=document.getElementById('c-in').value;
+  const noSpace=s.replace(/\s/g,'');
+  const words=s.trim()?s.trim().split(/\s+/).length:0;
+  const lines=s?s.split('\n').length:0;
+  let bytes=0; for(const ch of s){const c=ch.charCodeAt(0); bytes+=c>127?(c>0x7FF&&!(c>=0xD800&&c<=0xDBFF)?2:2)+1-1:1; }
+  // 정확한 UTF-8 바이트 계산
+  bytes=new Blob([s]).size;
+  set('c-char',s.length); set('c-nospace',noSpace.length);
+  set('c-word',words); set('c-line',lines); set('c-byte',bytes);
+}
+function set(id,v){document.getElementById(id).textContent=v.toLocaleString();}
+
+/* ---------- 3. 날짜 ---------- */
+function fmt(d){
+  const days=['일','월','화','수','목','금','토'];
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+}
+function calcOffset(){
+  const base=document.getElementById('d-base').value;
+  const n=parseInt(document.getElementById('d-offset').value,10);
+  const out=document.getElementById('d-out1');
+  if(!base||isNaN(n)){out.textContent='기준일과 일 수를 모두 입력하세요.';return;}
+  let d=new Date(base+'T00:00:00');
+  if(document.getElementById('d-mode').value==='biz'){
+    let step=n>0?1:-1, remain=Math.abs(n);
+    while(remain>0){d.setDate(d.getDate()+step);const w=d.getDay();if(w!==0&&w!==6)remain--;}
+    out.textContent=`📌 ${fmt(d)}\n(근무일 기준, 주말 제외)`;
+  }else{
+    d.setDate(d.getDate()+n);
+    out.textContent=`📌 ${fmt(d)}`;
+  }
+}
+function calcBetween(){
+  const f=document.getElementById('d-from').value, t=document.getElementById('d-to').value;
+  const out=document.getElementById('d-out2');
+  if(!f||!t){out.textContent='두 날짜를 모두 입력하세요.';return;}
+  const a=new Date(f+'T00:00:00'), b=new Date(t+'T00:00:00');
+  const diff=Math.round((b-a)/86400000);
+  const abs=Math.abs(diff);
+  // 근무일 계산
+  let biz=0, cur=new Date(Math.min(a,b)), end=new Date(Math.max(a,b));
+  while(cur<end){cur.setDate(cur.getDate()+1);const w=cur.getDay();if(w!==0&&w!==6)biz++;}
+  out.textContent=`📌 총 ${abs.toLocaleString()}일 (양 끝 포함 시 ${(abs+1).toLocaleString()}일)\n근무일: ${biz.toLocaleString()}일 (주말 제외)`;
+}
+
+/* ---------- 4. 마스킹 ---------- */
+function maskText(){
+  let s=document.getElementById('m-in').value;
+  if(!s){document.getElementById('m-out').textContent='';toast('텍스트를 입력하세요');return;}
+  if(document.getElementById('m-rrn').checked)
+    s=s.replace(/(\d{6})[-\s]?(\d)\d{6}/g,'$1-$2••••••');
+  if(document.getElementById('m-card').checked)
+    s=s.replace(/\b(\d{4})[-\s]?\d{4}[-\s]?\d{4}[-\s]?(\d{4})\b/g,'$1-••••-••••-$2');
+  if(document.getElementById('m-phone').checked)
+    s=s.replace(/(01[016789])[-\s]?(\d{3,4})[-\s]?\d{4}/g,'$1-$2-••••')
+       .replace(/(0\d{1,2})[-\s]?(\d{3,4})[-\s]?(\d{2})\d{2}/g,(m,a,b,c)=>/01[016789]/.test(a)?m:`${a}-${b}-${c}••`);
+  if(document.getElementById('m-email').checked)
+    s=s.replace(/([A-Za-z0-9._%+-]{1,2})[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,'$1•••$2');
+  document.getElementById('m-out').textContent=s;
+  toast('마스킹 완료 ✓');
+}
+
+/* ---------- 5. 목록 ---------- */
+function cleanList(){
+  let arr=document.getElementById('l-in').value.split('\n');
+  if(document.getElementById('l-empty').checked) arr=arr.filter(x=>x.trim()!=='');
+  arr=arr.map(x=>x.trim());
+  if(document.getElementById('l-dedup').checked) arr=[...new Set(arr)];
+  if(document.getElementById('l-asc').checked) arr.sort((a,b)=>a.localeCompare(b,'ko'));
+  if(document.getElementById('l-desc').checked) arr.sort((a,b)=>b.localeCompare(a,'ko'));
+  if(document.getElementById('l-num').checked) arr=arr.map((x,i)=>`${i+1}. ${x}`);
+  const out=document.getElementById('l-out');
+  out.textContent=arr.join('\n');
+  toast(`총 ${arr.length}개 항목 ✓`);
+}
+
+/* ---------- 6. 에너지 ---------- */
+function convEnergy(){
+  const v=parseFloat(document.getElementById('e-val').value);
+  const from=document.getElementById('e-from').value;
+  const out=document.getElementById('e-out1');
+  if(isNaN(v)){out.textContent='값을 입력하세요.';return;}
+  // 기준: MJ
+  const toMJ={kWh:3.6, MJ:1, TOE:41868, Gcal:4186.8};
+  const mj=v*toMJ[from];
+  const r=x=>x.toLocaleString(undefined,{maximumFractionDigits:6});
+  out.textContent=
+    `${r(v)} ${from} =\n`+
+    `• ${r(mj/3.6)} kWh\n`+
+    `• ${r(mj)} MJ\n`+
+    `• ${r(mj/41868)} TOE\n`+
+    `• ${r(mj/4186.8)} Gcal`;
+}
+function calcCO2(){
+  const kwh=parseFloat(document.getElementById('e-kwh').value);
+  const out=document.getElementById('e-out2');
+  if(isNaN(kwh)){out.textContent='전력사용량을 입력하세요.';return;}
+  const factor=0.4594; // tCO2/MWh
+  const co2=kwh/1000*factor; // tCO2
+  const trees=Math.round(co2*1000/22); // 소나무 1그루 연간 약 22kg 흡수 가정
+  out.textContent=
+    `📌 예상 배출량: ${co2.toLocaleString(undefined,{maximumFractionDigits:4})} tCO₂ `+
+    `(${(co2*1000).toLocaleString(undefined,{maximumFractionDigits:2})} kgCO₂)\n`+
+    `🌲 상쇄에 필요한 소나무 약 ${trees.toLocaleString()}그루/년`;
+}
+
+/* 기본 날짜 오늘로 */
+const today=new Date().toISOString().slice(0,10);
+document.getElementById('d-base').value=today;
+document.getElementById('d-from').value=today;
+</script>
+</body>
+</html>
